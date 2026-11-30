@@ -1,0 +1,7 @@
+{
+  "RolesAnywhere": {
+    "soarinProfileArn": "arn:aws:rolesanywhere:us-east-1:778925373815:profile/a880aa92-3f32-45fc-8eaf-d8b58feb392e",
+    "TrustAnchorArn": "arn:aws:rolesanywhere:us-east-1:778925373815:trust-anchor/e93ece40-07d8-48c5-8875-6f6d33be32ba",
+    "soarinRoleArn": "arn:aws:iam::778925373815:role/rolesanywhere-soarin"
+  }
+}

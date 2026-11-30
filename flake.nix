@@ -64,7 +64,74 @@
             sops-nix.nixosModules.sops
           ] ++ modules;
         };
+
+      forAllSystems = nixpkgs.lib.genAttrs [ "x86_64-linux" "aarch64-darwin" ];
+
+      # Roles Anywhere: every NixOS host with niax.rolesanywhere.enable becomes a role + profile.
+      rolesanywhereConfig = pkgs: pkgs.writeText "rolesanywhere.json" (builtins.toJSON {
+        rootCert = builtins.readFile ./pki/root.crt;
+        hosts = nixpkgs.lib.mapAttrs' (_: c: {
+          name = c.config.networking.hostName;
+          value = { inherit (c.config.niax.rolesanywhere) managedPolicyArns sessionDurationSeconds; };
+        }) (nixpkgs.lib.filterAttrs
+          (_: c: nixpkgs.lib.attrByPath [ "niax" "rolesanywhere" "enable" ] false c.config)
+          self.nixosConfigurations);
+      });
     in {
+      packages = forAllSystems (system:
+        let pkgs = nixpkgs.legacyPackages.${system}; in {
+          rolesanywhere-cdk = pkgs.callPackage ./aws/rolesanywhere { };
+
+          # Offline root CA: init|sign ...
+          pki = pkgs.writeShellApplication {
+            name = "pki";
+            runtimeInputs = [ pkgs.openssl ];
+            text = builtins.readFile ./pki/ca.sh;
+          };
+        });
+
+      checks.x86_64-linux.rolesanywhere = import ./checks/rolesanywhere.nix {
+        pkgs = nixpkgs.legacyPackages.x86_64-linux;
+        inherit home-manager;
+        pki = self.packages.x86_64-linux.pki;
+      };
+
+      apps = forAllSystems (system:
+        let
+          pkgs = nixpkgs.legacyPackages.${system};
+          cdk = self.packages.${system}.rolesanywhere-cdk;
+        in {
+          # nix run .#rolesanywhere [-- <cdk command> ...]   (default: deploy)
+          rolesanywhere = {
+            type = "app";
+            program = nixpkgs.lib.getExe (pkgs.writeShellApplication {
+              name = "rolesanywhere";
+              runtimeInputs = [ cdk pkgs.git ];
+              text = ''
+                out=$(mktemp -d)
+                trap 'rm -rf "$out"' EXIT
+                export ROLESANYWHERE_CONFIG=${rolesanywhereConfig pkgs}
+
+                cmd=''${1:-deploy}
+                shift || true
+                extra=()
+                if [ "$cmd" = deploy ]; then
+                  repo=$(git rev-parse --show-toplevel)
+                  extra=(--outputs-file "$repo/aws/rolesanywhere/outputs.json")
+                fi
+                cd "$out"
+                cdk "$cmd" --app rolesanywhere-app --output "$out/cdk.out" "''${extra[@]}" "$@"
+              '';
+            });
+          };
+
+          # Offline root CA: nix run .#pki -- init|sign ...
+          pki = {
+            type = "app";
+            program = nixpkgs.lib.getExe self.packages.${system}.pki;
+          };
+        });
+
       homeManagerModules = {
         base = ./modules/base.nix;
         shell = ./modules/shell.nix;

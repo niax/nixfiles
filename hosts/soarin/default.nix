@@ -4,6 +4,8 @@
   imports = [
     ../../modules/auto-upgrade.nix
     ../../modules/niax-user.nix
+    ../../modules/host-cert.nix
+    ../../modules/rolesanywhere.nix
     ./hardware-configuration.nix
     ./monitoring.nix
     ./samba.nix
@@ -25,6 +27,9 @@
   };
 
   networking.hostName = "soarin";
+
+  niax.hostCert.enable = true;
+  niax.rolesanywhere.enable = true;
 
   networking.dhcpcd.enable = false;
   networking.interfaces.enp87s0 = {
