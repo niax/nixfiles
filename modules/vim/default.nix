@@ -75,6 +75,9 @@ in
 
       # Search/Ctrl-P
       (plugin "folke/snacks.nvim" "882c996cf28183f4d63640de0b4c02ec886d01f2" "14hhnbivyqmvkj42iccjlqq6484s7i0bmazpcxq976974y61fkc1")
+
+      # Claude Code (IDE integration over WebSocket; uses snacks for the terminal)
+      (plugin "coder/claudecode.nvim" "15e37a55c12f98e0f9e8a064192b8db513643457" "0hszf24n0d5jcsbljpaq2mrzy3bva5nzk92vls58vw2zy6zsb7sy")
     ];
 
     extraConfig = builtins.concatStringsSep "\n" [
