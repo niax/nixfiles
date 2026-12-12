@@ -1,2 +1,1 @@
-set -ga terminal-overrides ",xterm-256color*:Tc"
-set -g mouse on
+set -as terminal-features ",xterm-256color*:RGB"
