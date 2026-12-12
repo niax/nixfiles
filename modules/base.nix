@@ -36,7 +36,7 @@
     # Programming languages
     go
     python3
-  ] ++ lib.optionals stdenv.isLinux [
+  ] ++ lib.optionals stdenv.hostPlatform.isLinux [
     inotify-tools
   ];
 
