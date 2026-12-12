@@ -6,6 +6,8 @@ import type { Construct } from 'constructs';
 export interface HostConfig {
   /** Policies attached to the host's role. */
   readonly managedPolicyArns: string[];
+  /** Inline IAM policy statements, in their JSON form. */
+  readonly policyStatements: Record<string, unknown>[];
   /** Max session length, in seconds. */
   readonly sessionDurationSeconds: number;
 }
@@ -57,6 +59,9 @@ export class RolesAnywhereStack extends Stack {
         managedPolicies: host.managedPolicyArns.map((arn, i) =>
           iam.ManagedPolicy.fromManagedPolicyArn(this, `${cn}Policy${i}`, arn)),
       });
+      for (const statement of host.policyStatements) {
+        role.addToPolicy(iam.PolicyStatement.fromJson(statement));
+      }
       role.assumeRolePolicy!.addStatements(new iam.PolicyStatement({
         actions: ['sts:SetSourceIdentity'],
         principals: [principal],

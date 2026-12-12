@@ -67,7 +67,8 @@ in
 
     users = lib.mkOption {
       type = lib.types.listOf lib.types.str;
-      default = [ "niax" ];
+      default = [ ];
+      example = [ "niax" ];
       description = "Users allowed to request credentials (added to `group`).";
     };
 
@@ -89,6 +90,20 @@ in
       trustAnchor = "TrustAnchorArn";
       profile = "${outputKey}ProfileArn";
       role = "${outputKey}RoleArn";
+    };
+
+    policyStatements = lib.mkOption {
+      type = lib.types.listOf (lib.types.attrsOf lib.types.anything);
+      default = [ ];
+      example = [{ Effect = "Allow"; Action = [ "s3:GetObject" ]; Resource = "arn:aws:s3:::bucket/*"; }];
+      description = "IAM policy statements (JSON shape) granted to this host's role (applied by the CDK stack).";
+    };
+
+    credentialProcess = lib.mkOption {
+      type = lib.types.str;
+      readOnly = true;
+      default = "${client}/bin/rolesanywhere-credentials";
+      description = "Command for `credential_process` in an AWS config file. Callers must be in `group`.";
     };
 
     managedPolicyArns = lib.mkOption {
@@ -175,7 +190,7 @@ in
       home-manager.users = lib.mkIf cfg.manageAwsConfig (lib.genAttrs cfg.users (_: {
         home.file.".aws/config".text = ''
           [default]
-          credential_process = ${client}/bin/rolesanywhere-credentials
+          credential_process = ${cfg.credentialProcess}
         '';
       }));
     })

@@ -72,7 +72,7 @@
         rootCert = builtins.readFile ./pki/root.crt;
         hosts = nixpkgs.lib.mapAttrs' (_: c: {
           name = c.config.networking.hostName;
-          value = { inherit (c.config.niax.rolesanywhere) managedPolicyArns sessionDurationSeconds; };
+          value = { inherit (c.config.niax.rolesanywhere) managedPolicyArns policyStatements sessionDurationSeconds; };
         }) (nixpkgs.lib.filterAttrs
           (_: c: nixpkgs.lib.attrByPath [ "niax" "rolesanywhere" "enable" ] false c.config)
           self.nixosConfigurations);

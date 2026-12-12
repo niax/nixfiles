@@ -6,8 +6,10 @@
     ../../modules/niax-user.nix
     ../../modules/host-cert.nix
     ../../modules/rolesanywhere.nix
+    ../../modules/acme-route53.nix
     ./hardware-configuration.nix
     ./monitoring.nix
+    ./proxy.nix
     ./samba.nix
     ./storage.nix
     ./unifi-os-server.nix
@@ -29,7 +31,10 @@
   networking.hostName = "soarin";
 
   niax.hostCert.enable = true;
-  niax.rolesanywhere.enable = true;
+  niax.rolesanywhere = {
+    enable = true;
+    users = [ "niax" ];
+  };
 
   networking.dhcpcd.enable = false;
   networking.interfaces.enp87s0 = {
