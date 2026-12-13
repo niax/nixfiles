@@ -1,5 +1,4 @@
-# Home-manager profile for endpoints: the machines you sit at, which hold client SSH keys.
-# Servers get ./server.nix instead, and reach your keys through the agent you forward (ssh -A).
+# home-manager profile deployed on end-user hosts
 { pkgs, ... }:
 {
 
@@ -7,10 +6,6 @@
 
   niax.nvim.ide = true;
 
-  # Claude Code plugin nudging toward the smallest change that works; its hooks need node.
-  # Linked straight to the source rather than via programs.claude-code.plugins: that builds a
-  # directory of per-entry symlinks, and Claude Code rejects the plugin's hooks because they
-  # resolve outside the plugin directory.
   home.file.".claude/skills/ponytail".source = pkgs.fetchFromGitHub {
     owner = "DietrichGebert";
     repo = "ponytail";

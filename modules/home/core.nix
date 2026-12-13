@@ -1,5 +1,4 @@
-# Home-manager profile for every host, servers included. Holds no credentials:
-# client keys, agents and dev tooling belong in ./endpoint.nix.
+# home-manager profile deployed everywhere
 { pkgs, lib, ... }:
 {
 

@@ -1,5 +1,4 @@
-# NixOS base for servers. They hold no client SSH keys: niax logs in with an endpoint's key
-# and sudo authenticates against the agent the endpoint forwards.
+# NixOS base for servers.
 { pkgs, ... }: {
   imports = [
     ./auto-upgrade.nix
