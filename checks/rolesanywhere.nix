@@ -3,13 +3,20 @@
 #
 # There's no AWS in the VM, so the service's ExecStart is swapped for a TPM signing
 # test; the socket, permissions and sandbox are the real ones.
-{ pkgs, home-manager, pki }:
+{
+  pkgs,
+  home-manager,
+  pki,
+}:
 
 pkgs.testers.runNixOSTest {
   name = "rolesanywhere";
 
   nodes.machine = { lib, ... }: {
-    imports = [ home-manager.nixosModules.home-manager ../modules/nixos/rolesanywhere.nix ];
+    imports = [
+      home-manager.nixosModules.home-manager
+      ../modules/nixos/rolesanywhere.nix
+    ];
 
     virtualisation.tpm.enable = true;
     networking.hostName = "testhost";
@@ -23,11 +30,15 @@ pkgs.testers.runNixOSTest {
       enable = true;
       users = [ "alice" ];
       manageAwsConfig = true;
-      arns = { trustAnchor = "arn:test:ta"; profile = "arn:test:profile"; role = "arn:test:role"; };
+      arns = {
+        trustAnchor = "arn:test:ta";
+        profile = "arn:test:profile";
+        role = "arn:test:role";
+      };
     };
 
-    systemd.services."rolesanywhere-credentials@".serviceConfig.ExecStart = lib.mkForce
-      "${pkgs.aws-signing-helper}/bin/aws_signing_helper sign-string --format text --no-tpm-key-password --private-key handle:0x81000101 --certificate /var/lib/host-cert/testhost.crt";
+    systemd.services."rolesanywhere-credentials@".serviceConfig.ExecStart =
+      lib.mkForce "${pkgs.aws-signing-helper}/bin/aws_signing_helper sign-string --format text --no-tpm-key-password --private-key handle:0x81000101 --certificate /var/lib/host-cert/testhost.crt";
   };
 
   testScript = ''

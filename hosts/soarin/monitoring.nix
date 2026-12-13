@@ -18,7 +18,8 @@ let
     owner = "grafana";
     restartUnits = [ "grafana.service" ];
   };
-in {
+in
+{
   sops.secrets.snmp_community = { inherit sopsFile; };
   sops.secrets.grafana_secret_key = grafanaSecret;
   sops.secrets.grafana_admin_password = grafanaSecret;
@@ -46,8 +47,9 @@ in {
     extraFlags = [ "--config.file=%d/snmp-auth.yml" ];
   };
 
-  systemd.services.prometheus-snmp-exporter.serviceConfig.LoadCredential =
-    "snmp-auth.yml:${config.sops.templates."snmp-auth.yml".path}";
+  systemd.services.prometheus-snmp-exporter.serviceConfig.LoadCredential = "snmp-auth.yml:${
+    config.sops.templates."snmp-auth.yml".path
+  }";
 
   # The systemd collector reports unit state, including failed units.
   services.prometheus.exporters.node = {
@@ -81,11 +83,38 @@ in {
     # The default buckets double in size, which is too coarse to see jitter at
     # the single-digit milliseconds these targets sit at.
     buckets = builtins.concatStringsSep "," [
-      "0.0001" "0.0002" "0.0003" "0.0005" "0.00075"
-      "0.001" "0.0015" "0.002" "0.003" "0.004" "0.005" "0.006" "0.007" "0.008" "0.009"
-      "0.01" "0.0125" "0.015" "0.02" "0.025" "0.03" "0.04" "0.05" "0.075"
-      "0.1" "0.15" "0.2" "0.3" "0.5"
-      "1" "2" "5"
+      "0.0001"
+      "0.0002"
+      "0.0003"
+      "0.0005"
+      "0.00075"
+      "0.001"
+      "0.0015"
+      "0.002"
+      "0.003"
+      "0.004"
+      "0.005"
+      "0.006"
+      "0.007"
+      "0.008"
+      "0.009"
+      "0.01"
+      "0.0125"
+      "0.015"
+      "0.02"
+      "0.025"
+      "0.03"
+      "0.04"
+      "0.05"
+      "0.075"
+      "0.1"
+      "0.15"
+      "0.2"
+      "0.3"
+      "0.5"
+      "1"
+      "2"
+      "5"
     ];
   };
 
@@ -100,13 +129,28 @@ in {
         metrics_path = "/snmp";
         params = {
           auth = [ "lan_v2" ];
-          module = [ "system" "if_mib" "mikrotik" "hrDevice" "hrStorage" ];
+          module = [
+            "system"
+            "if_mib"
+            "mikrotik"
+            "hrDevice"
+            "hrStorage"
+          ];
         };
         static_configs = [ { targets = [ "10.0.80.1" ]; } ];
         relabel_configs = [
-          { source_labels = [ "__address__" ]; target_label = "__param_target"; }
-          { source_labels = [ "__param_target" ]; target_label = "instance"; }
-          { target_label = "__address__"; replacement = "127.0.0.1:${toString snmpExporter.port}"; }
+          {
+            source_labels = [ "__address__" ];
+            target_label = "__param_target";
+          }
+          {
+            source_labels = [ "__param_target" ];
+            target_label = "instance";
+          }
+          {
+            target_label = "__address__";
+            replacement = "127.0.0.1:${toString snmpExporter.port}";
+          }
         ];
       }
       (localJob "node" nodeExporter.port)

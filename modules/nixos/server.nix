@@ -6,7 +6,10 @@
     ./niax-user.nix
   ];
 
-  nix.settings.experimental-features = [ "nix-command" "flakes" ];
+  nix.settings.experimental-features = [
+    "nix-command"
+    "flakes"
+  ];
   nix.settings.trusted-users = [ "niax" ];
 
   environment.systemPackages = with pkgs; [
@@ -31,6 +34,9 @@
   home-manager = {
     useGlobalPkgs = true;
     useUserPackages = true;
-    users.niax.imports = [ ../home/server.nix ../home/personal.nix ];
+    users.niax.imports = [
+      ../home/server.nix
+      ../home/personal.nix
+    ];
   };
 }

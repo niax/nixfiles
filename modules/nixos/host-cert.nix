@@ -10,7 +10,12 @@
 #   2. Where the offline root lives: nix run .#pki -- sign ~/ca <host> <host>.csr > pki/certs/<host>.crt
 #   3. Commit the cert and deploy the host again.
 # Renew by repeating step 2 before the cert expires (the TPM key is reused).
-{ pkgs, lib, config, ... }:
+{
+  pkgs,
+  lib,
+  config,
+  ...
+}:
 
 let
   cfg = config.niax.hostCert;
@@ -19,7 +24,10 @@ let
 
   enroll = pkgs.writeShellApplication {
     name = "host-cert-enroll";
-    runtimeInputs = [ pkgs.tpm2-tools pkgs.openssl ];
+    runtimeInputs = [
+      pkgs.tpm2-tools
+      pkgs.openssl
+    ];
     text = ''
       if [ ! -w /dev/tpmrm0 ]; then
         echo "host-cert-enroll needs TPM access; run it with sudo" >&2
@@ -62,7 +70,7 @@ in
     certificate = lib.mkOption {
       type = lib.types.nullOr lib.types.path;
       default = if builtins.pathExists certFile then certFile else null;
-      defaultText = lib.literalExpression ''pki/certs/''${hostName}.crt, or null before enrollment'';
+      defaultText = lib.literalExpression "pki/certs/\${hostName}.crt, or null before enrollment";
       description = "The host certificate. Defaults to the committed one; null until it exists.";
     };
 
@@ -88,6 +96,9 @@ in
       tctiEnvironment.enable = true;
     };
 
-    environment.systemPackages = [ enroll pkgs.tpm2-tools ];
+    environment.systemPackages = [
+      enroll
+      pkgs.tpm2-tools
+    ];
   };
 }

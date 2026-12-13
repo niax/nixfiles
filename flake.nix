@@ -22,20 +22,38 @@
     };
   };
 
-  outputs = { self, nixpkgs, nixos-wsl, home-manager, nix-darwin, claude-code, sops-nix, ... }:
+  outputs =
+    {
+      self,
+      nixpkgs,
+      nixos-wsl,
+      home-manager,
+      nix-darwin,
+      claude-code,
+      sops-nix,
+      ...
+    }:
     let
       # Read by the guard in modules/nixos/auto-upgrade.nix.
-      revisionModule = { system.configurationRevision = self.rev or self.dirtyRev or null; };
-      mkDarwinOs = system: modules:
+      revisionModule = {
+        system.configurationRevision = self.rev or self.dirtyRev or null;
+      };
+      mkDarwinOs =
+        system: modules:
         nix-darwin.lib.darwinSystem {
           specialArgs = { inherit sops-nix; };
           modules = [
             { nixpkgs.hostPlatform = system; }
             home-manager.darwinModules.home-manager
-            { nixpkgs.overlays = [ claude-code.overlays.default ]; nixpkgs.config.allowUnfree = true; }
-          ] ++ modules;
+            {
+              nixpkgs.overlays = [ claude-code.overlays.default ];
+              nixpkgs.config.allowUnfree = true;
+            }
+          ]
+          ++ modules;
         };
-      mkWslOs = modules:
+      mkWslOs =
+        modules:
         nixpkgs.lib.nixosSystem {
           system = "x86_64-linux";
           specialArgs = { inherit sops-nix; };
@@ -44,16 +62,21 @@
             nixos-wsl.nixosModules.default
             home-manager.nixosModules.home-manager
             sops-nix.nixosModules.sops
-            ({ nixpkgs.overlays = [ claude-code.overlays.default ]; nixpkgs.config.allowUnfree = true; })
+            ({
+              nixpkgs.overlays = [ claude-code.overlays.default ];
+              nixpkgs.config.allowUnfree = true;
+            })
             {
               home-manager.sharedModules = [
                 sops-nix.homeManagerModules.sops
                 { sops.age.sshKeyPaths = [ "/etc/ssh/ssh_host_ed25519_key" ]; }
               ];
             }
-          ] ++ modules;
+          ]
+          ++ modules;
         };
-      mkNixOs = modules:
+      mkNixOs =
+        modules:
         nixpkgs.lib.nixosSystem {
           system = "x86_64-linux";
           specialArgs = { inherit sops-nix; };
@@ -61,24 +84,44 @@
             revisionModule
             home-manager.nixosModules.home-manager
             sops-nix.nixosModules.sops
-          ] ++ modules;
+          ]
+          ++ modules;
         };
 
-      forAllSystems = nixpkgs.lib.genAttrs [ "x86_64-linux" "aarch64-darwin" ];
+      forAllSystems = nixpkgs.lib.genAttrs [
+        "x86_64-linux"
+        "aarch64-darwin"
+      ];
 
       # Roles Anywhere: every NixOS host with niax.rolesanywhere.enable becomes a role + profile.
-      rolesanywhereConfig = pkgs: pkgs.writeText "rolesanywhere.json" (builtins.toJSON {
-        rootCert = builtins.readFile ./pki/root.crt;
-        hosts = nixpkgs.lib.mapAttrs' (_: c: {
-          name = c.config.networking.hostName;
-          value = { inherit (c.config.niax.rolesanywhere) managedPolicyArns policyStatements sessionDurationSeconds; };
-        }) (nixpkgs.lib.filterAttrs
-          (_: c: nixpkgs.lib.attrByPath [ "niax" "rolesanywhere" "enable" ] false c.config)
-          self.nixosConfigurations);
-      });
-    in {
-      packages = forAllSystems (system:
-        let pkgs = nixpkgs.legacyPackages.${system}; in {
+      rolesanywhereConfig =
+        pkgs:
+        pkgs.writeText "rolesanywhere.json" (
+          builtins.toJSON {
+            rootCert = builtins.readFile ./pki/root.crt;
+            hosts =
+              nixpkgs.lib.mapAttrs'
+                (_: c: {
+                  name = c.config.networking.hostName;
+                  value = {
+                    inherit (c.config.niax.rolesanywhere) managedPolicyArns policyStatements sessionDurationSeconds;
+                  };
+                })
+                (
+                  nixpkgs.lib.filterAttrs (
+                    _: c: nixpkgs.lib.attrByPath [ "niax" "rolesanywhere" "enable" ] false c.config
+                  ) self.nixosConfigurations
+                );
+          }
+        );
+    in
+    {
+      packages = forAllSystems (
+        system:
+        let
+          pkgs = nixpkgs.legacyPackages.${system};
+        in
+        {
           rolesanywhere-cdk = pkgs.callPackage ./aws/rolesanywhere { };
 
           # Offline root CA: init|sign ...
@@ -87,7 +130,11 @@
             runtimeInputs = [ pkgs.openssl ];
             text = builtins.readFile ./pki/ca.sh;
           };
-        });
+        }
+      );
+
+      # nix fmt
+      formatter = forAllSystems (system: nixpkgs.legacyPackages.${system}.nixfmt-tree);
 
       checks.x86_64-linux.rolesanywhere = import ./checks/rolesanywhere.nix {
         pkgs = nixpkgs.legacyPackages.x86_64-linux;
@@ -95,33 +142,40 @@
         pki = self.packages.x86_64-linux.pki;
       };
 
-      apps = forAllSystems (system:
+      apps = forAllSystems (
+        system:
         let
           pkgs = nixpkgs.legacyPackages.${system};
           cdk = self.packages.${system}.rolesanywhere-cdk;
-        in {
+        in
+        {
           # nix run .#rolesanywhere [-- <cdk command> ...]   (default: deploy)
           rolesanywhere = {
             type = "app";
-            program = nixpkgs.lib.getExe (pkgs.writeShellApplication {
-              name = "rolesanywhere";
-              runtimeInputs = [ cdk pkgs.git ];
-              text = ''
-                out=$(mktemp -d)
-                trap 'rm -rf "$out"' EXIT
-                export ROLESANYWHERE_CONFIG=${rolesanywhereConfig pkgs}
+            program = nixpkgs.lib.getExe (
+              pkgs.writeShellApplication {
+                name = "rolesanywhere";
+                runtimeInputs = [
+                  cdk
+                  pkgs.git
+                ];
+                text = ''
+                  out=$(mktemp -d)
+                  trap 'rm -rf "$out"' EXIT
+                  export ROLESANYWHERE_CONFIG=${rolesanywhereConfig pkgs}
 
-                cmd=''${1:-deploy}
-                shift || true
-                extra=()
-                if [ "$cmd" = deploy ]; then
-                  repo=$(git rev-parse --show-toplevel)
-                  extra=(--outputs-file "$repo/aws/rolesanywhere/outputs.json")
-                fi
-                cd "$out"
-                cdk "$cmd" --app rolesanywhere-app --output "$out/cdk.out" "''${extra[@]}" "$@"
-              '';
-            });
+                  cmd=''${1:-deploy}
+                  shift || true
+                  extra=()
+                  if [ "$cmd" = deploy ]; then
+                    repo=$(git rev-parse --show-toplevel)
+                    extra=(--outputs-file "$repo/aws/rolesanywhere/outputs.json")
+                  fi
+                  cd "$out"
+                  cdk "$cmd" --app rolesanywhere-app --output "$out/cdk.out" "''${extra[@]}" "$@"
+                '';
+              }
+            );
           };
 
           # Offline root CA: nix run .#pki -- init|sign ...
@@ -129,7 +183,8 @@
             type = "app";
             program = nixpkgs.lib.getExe self.packages.${system}.pki;
           };
-        });
+        }
+      );
 
       homeManagerModules = {
         core = ./modules/home/core.nix;

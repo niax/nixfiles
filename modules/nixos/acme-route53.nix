@@ -4,7 +4,12 @@
 # Every security.acme cert on the host uses Route53 by default, and the host's role is
 # granted exactly the _acme-challenge TXT records those certs need in `hostedZoneId`.
 # After adding or changing certs: nix run .#rolesanywhere, then deploy the host.
-{ pkgs, lib, config, ... }:
+{
+  pkgs,
+  lib,
+  config,
+  ...
+}:
 
 let
   cfg = config.niax.acmeRoute53;
@@ -12,9 +17,11 @@ let
 
   # *.a.example.com and a.example.com both validate at _acme-challenge.a.example.com.
   challengeName = domain: "_acme-challenge." + lib.toLower (lib.removePrefix "*." domain);
-  challengeNames = lib.unique (lib.concatMap
-    (c: map challengeName ([ c.domain ] ++ c.extraDomainNames))
-    (lib.attrValues config.security.acme.certs));
+  challengeNames = lib.unique (
+    lib.concatMap (c: map challengeName ([ c.domain ] ++ c.extraDomainNames)) (
+      lib.attrValues config.security.acme.certs
+    )
+  );
 
   awsConfig = pkgs.writeText "acme-aws-config" ''
     [default]
@@ -49,9 +56,9 @@ in
     };
 
     # The AWS SDK runs credential_process via `sh -c`, which the ACME units' PATH lacks.
-    systemd.services = lib.mapAttrs'
-      (cert: _: lib.nameValuePair "acme-order-renew-${cert}" { path = [ pkgs.bash ]; })
-      config.security.acme.certs;
+    systemd.services = lib.mapAttrs' (
+      cert: _: lib.nameValuePair "acme-order-renew-${cert}" { path = [ pkgs.bash ]; }
+    ) config.security.acme.certs;
 
     niax.rolesanywhere = {
       enable = true;

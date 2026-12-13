@@ -4,7 +4,10 @@
     ./niax-user.nix
   ];
 
-  nix.settings.experimental-features = [ "nix-command" "flakes" ];
+  nix.settings.experimental-features = [
+    "nix-command"
+    "flakes"
+  ];
 
   wsl.enable = true;
   wsl.defaultUser = "niax";

@@ -1,6 +1,12 @@
 # Home-manager profile for endpoints: the machines you sit at, which hold client SSH keys.
 # Servers get ./server.nix instead, and reach your keys through the agent you forward (ssh -A).
-{ config, pkgs, lib, ... }: {
+{
+  config,
+  pkgs,
+  lib,
+  ...
+}:
+{
 
   imports = [ ./core.nix ];
 

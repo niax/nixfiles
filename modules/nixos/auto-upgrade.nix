@@ -1,4 +1,9 @@
-{ config, lib, pkgs, ... }:
+{
+  config,
+  lib,
+  pkgs,
+  ...
+}:
 let
   repo = "niax/nixfiles";
 
@@ -7,7 +12,10 @@ let
   # rejection by running nixos-rebuild from a clean, pushed commit.
   guard = pkgs.writeShellApplication {
     name = "nixos-upgrade-guard";
-    runtimeInputs = [ pkgs.curl pkgs.jq ];
+    runtimeInputs = [
+      pkgs.curl
+      pkgs.jq
+    ];
     text = ''
       rev="''${1:-$(/run/current-system/sw/bin/nixos-version --configuration-revision || true)}"
 
@@ -41,7 +49,8 @@ let
       esac
     '';
   };
-in {
+in
+{
   # Follows main on GitHub, honouring its flake.lock, which is bumped by
   # .github/workflows/update-flake-lock.yml. Anything pushed to main reaches
   # every host at its next run.
@@ -58,6 +67,10 @@ in {
 
   systemd.services.nixos-upgrade.preStart = lib.getExe guard;
 
-  nix.gc = { automatic = true; dates = "weekly"; options = "--delete-older-than 30d"; };
+  nix.gc = {
+    automatic = true;
+    dates = "weekly";
+    options = "--delete-older-than 30d";
+  };
   nix.optimise.automatic = true;
 }

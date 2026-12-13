@@ -66,7 +66,13 @@
   };
 
   networking.firewall.interfaces.enp87s0 = {
-    allowedTCPPorts = [ 11443 8080 ];
-    allowedUDPPorts = [ 3478 10003 ];
+    allowedTCPPorts = [
+      11443
+      8080
+    ];
+    allowedUDPPorts = [
+      3478
+      10003
+    ];
   };
 }

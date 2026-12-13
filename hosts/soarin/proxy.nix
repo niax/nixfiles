@@ -6,7 +6,10 @@ let
   domain = "soarin.niax.uk";
   certName = domain;
   certDir = config.security.acme.certs.${certName}.directory;
-  certFiles = { certFile = "${certDir}/fullchain.pem"; keyFile = "${certDir}/key.pem"; };
+  certFiles = {
+    certFile = "${certDir}/fullchain.pem";
+    keyFile = "${certDir}/key.pem";
+  };
 
   # name -> backend URL; served at https://<name>.soarin.niax.uk
   services = {
@@ -31,7 +34,10 @@ in
       entryPoints = {
         web = {
           address = ":80";
-          http.redirections.entryPoint = { to = "websecure"; scheme = "https"; };
+          http.redirections.entryPoint = {
+            to = "websecure";
+            scheme = "https";
+          };
         };
         websecure.address = ":443";
       };
@@ -46,7 +52,7 @@ in
         tls = { };
       }) services;
       http.services = builtins.mapAttrs (_: url: {
-        loadBalancer.servers = [{ inherit url; }];
+        loadBalancer.servers = [ { inherit url; } ];
       }) services;
     };
   };
@@ -64,5 +70,8 @@ in
     root_url = "https://grafana.${domain}/";
   };
 
-  networking.firewall.interfaces.enp87s0.allowedTCPPorts = [ 80 443 ];
+  networking.firewall.interfaces.enp87s0.allowedTCPPorts = [
+    80
+    443
+  ];
 }

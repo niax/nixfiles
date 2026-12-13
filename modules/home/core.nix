@@ -1,6 +1,12 @@
 # Home-manager profile for every host, servers included. Holds no credentials:
 # client keys, agents and dev tooling belong in ./endpoint.nix.
-{ config, pkgs, lib, ... }: {
+{
+  config,
+  pkgs,
+  lib,
+  ...
+}:
+{
 
   imports = [
     ./tmux
@@ -21,22 +27,25 @@
   # changes in each release.
   home.stateVersion = "21.11";
 
-  home.packages = with pkgs; [
-    # Terminal things
-    jq
-    ripgrep
-    htop
-    jless
+  home.packages =
+    with pkgs;
+    [
+      # Terminal things
+      jq
+      ripgrep
+      htop
+      jless
 
-    # Network things
-    nmap
-    mtr
+      # Network things
+      nmap
+      mtr
 
-    # Dev tools
-    tig
-  ] ++ lib.optionals stdenv.hostPlatform.isLinux [
-    inotify-tools
-  ];
+      # Dev tools
+      tig
+    ]
+    ++ lib.optionals stdenv.hostPlatform.isLinux [
+      inotify-tools
+    ];
 
   programs.git = {
     enable = true;

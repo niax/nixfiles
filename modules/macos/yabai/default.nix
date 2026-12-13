@@ -1,11 +1,17 @@
-{ config, pkgs, lib, ... }:
+{
+  config,
+  pkgs,
+  lib,
+  ...
+}:
 let
   cfg = config.yabaiKarabiner;
   yabaiJson = pkgs.runCommand "yabai-karabiner.json" {
     nativeBuildInputs = [ pkgs.python3 ];
     script = pkgs.replaceVars ./make_yabai.py { yabai = pkgs.yabai; };
   } "python3 $script > $out";
-in {
+in
+{
   options.yabaiKarabiner.users = lib.mkOption {
     type = lib.types.listOf lib.types.str;
     default = lib.optional (config.system.primaryUser != null) config.system.primaryUser;
@@ -23,11 +29,13 @@ in {
       extraConfig = builtins.readFile ./yabairc;
     };
 
-    home-manager.users = lib.genAttrs cfg.users (_: { ... }: {
-      home.file.".config/karabiner/assets/complex_modifications/yabai.json" = {
-        source = yabaiJson;
-        onChange = "launchctl kickstart -k gui/$(id -u)/org.pqrs.karabiner.karabiner_console_user_server";
-      };
-    });
+    home-manager.users = lib.genAttrs cfg.users (
+      _: { ... }: {
+        home.file.".config/karabiner/assets/complex_modifications/yabai.json" = {
+          source = yabaiJson;
+          onChange = "launchctl kickstart -k gui/$(id -u)/org.pqrs.karabiner.karabiner_console_user_server";
+        };
+      }
+    );
   };
 }

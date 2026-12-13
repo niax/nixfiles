@@ -1,6 +1,12 @@
 # CDK app for IAM Roles Anywhere. The host list and root cert come from the flake
 # (see `rolesanywhere` in flake.nix); node_modules is pinned by package-lock.json.
-{ lib, buildNpmPackage, importNpmLock, nodejs, makeWrapper }:
+{
+  lib,
+  buildNpmPackage,
+  importNpmLock,
+  nodejs,
+  makeWrapper,
+}:
 
 buildNpmPackage {
   pname = "rolesanywhere-cdk";
@@ -8,7 +14,13 @@ buildNpmPackage {
 
   src = lib.fileset.toSource {
     root = ./.;
-    fileset = lib.fileset.unions [ ./package.json ./package-lock.json ./tsconfig.json ./bin ./lib ];
+    fileset = lib.fileset.unions [
+      ./package.json
+      ./package-lock.json
+      ./tsconfig.json
+      ./bin
+      ./lib
+    ];
   };
 
   npmDeps = importNpmLock { npmRoot = ./.; };

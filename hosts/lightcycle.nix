@@ -1,10 +1,19 @@
-{ pkgs, sops-nix, lib, ... }: {
+{
+  pkgs,
+  sops-nix,
+  lib,
+  ...
+}:
+{
   imports = [ ../modules/macos/yabai ];
 
   networking.hostName = "lightcycle";
   system.stateVersion = 5;
 
-  nix.settings.experimental-features = [ "nix-command" "flakes" ];
+  nix.settings.experimental-features = [
+    "nix-command"
+    "flakes"
+  ];
 
   system.primaryUser = "niax";
   users.users.niax.home = "/Users/niax";

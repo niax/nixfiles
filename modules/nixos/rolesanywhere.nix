@@ -9,7 +9,12 @@
 # Setup, once the host has a certificate:
 #   1. nix run .#rolesanywhere      (deploys; writes aws/rolesanywhere/outputs.json)
 #   2. Commit outputs.json and deploy the host again.
-{ pkgs, lib, config, ... }:
+{
+  pkgs,
+  lib,
+  config,
+  ...
+}:
 
 let
   cfg = config.niax.rolesanywhere;
@@ -19,9 +24,12 @@ let
 
   outputsFile = ../../aws/rolesanywhere/outputs.json;
   # CloudFormation output keys are alphanumeric only; matches outputKey in the CDK stack.
-  outputKey = lib.concatStrings
-    (builtins.filter (c: builtins.match "[A-Za-z0-9]" c != null) (lib.stringToCharacters hostName));
-  outputs = (lib.optionalAttrs (builtins.pathExists outputsFile) (lib.importJSON outputsFile)).RolesAnywhere or { };
+  outputKey = lib.concatStrings (
+    builtins.filter (c: builtins.match "[A-Za-z0-9]" c != null) (lib.stringToCharacters hostName)
+  );
+  outputs =
+    (lib.optionalAttrs (builtins.pathExists outputsFile) (lib.importJSON outputsFile)).RolesAnywhere
+      or { };
 
   ready = cert.certificate != null && lib.all (a: a != null) (lib.attrValues cfg.arns);
 
@@ -82,20 +90,32 @@ in
       '';
     };
 
-    arns = lib.mapAttrs (_: key: lib.mkOption {
-      type = lib.types.nullOr lib.types.str;
-      default = outputs.${key} or null;
-      defaultText = lib.literalMD "from `aws/rolesanywhere/outputs.json`";
-    }) {
-      trustAnchor = "TrustAnchorArn";
-      profile = "${outputKey}ProfileArn";
-      role = "${outputKey}RoleArn";
-    };
+    arns =
+      lib.mapAttrs
+        (
+          _: key:
+          lib.mkOption {
+            type = lib.types.nullOr lib.types.str;
+            default = outputs.${key} or null;
+            defaultText = lib.literalMD "from `aws/rolesanywhere/outputs.json`";
+          }
+        )
+        {
+          trustAnchor = "TrustAnchorArn";
+          profile = "${outputKey}ProfileArn";
+          role = "${outputKey}RoleArn";
+        };
 
     policyStatements = lib.mkOption {
       type = lib.types.listOf (lib.types.attrsOf lib.types.anything);
       default = [ ];
-      example = [{ Effect = "Allow"; Action = [ "s3:GetObject" ]; Resource = "arn:aws:s3:::bucket/*"; }];
+      example = [
+        {
+          Effect = "Allow";
+          Action = [ "s3:GetObject" ];
+          Resource = "arn:aws:s3:::bucket/*";
+        }
+      ];
       description = "IAM policy statements (JSON shape) granted to this host's role (applied by the CDK stack).";
     };
 
@@ -120,79 +140,92 @@ in
     };
   };
 
-  config = lib.mkIf cfg.enable (lib.mkMerge [
-    {
-      niax.hostCert.enable = true;
+  config = lib.mkIf cfg.enable (
+    lib.mkMerge [
+      {
+        niax.hostCert.enable = true;
 
-      assertions = map (u: {
-        assertion = config.users.users.${u}.isNormalUser || config.users.users.${u}.isSystemUser;
-        message = "niax.rolesanywhere.users: user '${u}' isn't defined on this host";
-      }) cfg.users;
+        assertions = map (u: {
+          assertion = config.users.users.${u}.isNormalUser || config.users.users.${u}.isSystemUser;
+          message = "niax.rolesanywhere.users: user '${u}' isn't defined on this host";
+        }) cfg.users;
 
-      users.groups.${cfg.group} = { };
-      users.users = lib.genAttrs cfg.users (_: { extraGroups = [ cfg.group ]; });
-    }
+        users.groups.${cfg.group} = { };
+        users.users = lib.genAttrs cfg.users (_: {
+          extraGroups = [ cfg.group ];
+        });
+      }
 
-    (lib.mkIf ready {
-      environment.systemPackages = [ client ];
+      (lib.mkIf ready {
+        environment.systemPackages = [ client ];
 
-      systemd.sockets.rolesanywhere-credentials = {
-        description = "IAM Roles Anywhere credentials";
-        wantedBy = [ "sockets.target" ];
-        socketConfig = {
-          ListenStream = socketPath;
-          Accept = true;
-          SocketUser = "root";
-          SocketGroup = cfg.group;
-          SocketMode = "0660";
-          MaxConnections = 8;
+        systemd.sockets.rolesanywhere-credentials = {
+          description = "IAM Roles Anywhere credentials";
+          wantedBy = [ "sockets.target" ];
+          socketConfig = {
+            ListenStream = socketPath;
+            Accept = true;
+            SocketUser = "root";
+            SocketGroup = cfg.group;
+            SocketMode = "0660";
+            MaxConnections = 8;
+          };
         };
-      };
 
-      systemd.services."rolesanywhere-credentials@" = {
-        description = "IAM Roles Anywhere credentials (per request)";
-        environment.TPM_DEVICE = "/dev/tpmrm0";
-        serviceConfig = {
-          ExecStart = "${signer}/bin/rolesanywhere-signer";
-          StandardInput = "socket";
-          StandardOutput = "socket";
-          StandardError = "journal";
-          RuntimeMaxSec = 60;
+        systemd.services."rolesanywhere-credentials@" = {
+          description = "IAM Roles Anywhere credentials (per request)";
+          environment.TPM_DEVICE = "/dev/tpmrm0";
+          serviceConfig = {
+            ExecStart = "${signer}/bin/rolesanywhere-signer";
+            StandardInput = "socket";
+            StandardOutput = "socket";
+            StandardError = "journal";
+            RuntimeMaxSec = 60;
 
-          DynamicUser = true;
-          SupplementaryGroups = [ config.security.tpm2.tssGroup ];
-          DevicePolicy = "closed";
-          DeviceAllow = [ "/dev/tpmrm0 rw" ];
+            DynamicUser = true;
+            SupplementaryGroups = [ config.security.tpm2.tssGroup ];
+            DevicePolicy = "closed";
+            DeviceAllow = [ "/dev/tpmrm0 rw" ];
 
-          CapabilityBoundingSet = "";
-          NoNewPrivileges = true;
-          ProtectSystem = "strict";
-          ProtectHome = true;
-          PrivateTmp = true;
-          ProtectKernelTunables = true;
-          ProtectKernelModules = true;
-          ProtectKernelLogs = true;
-          ProtectControlGroups = true;
-          ProtectClock = true;
-          ProtectHostname = true;
-          RestrictAddressFamilies = [ "AF_INET" "AF_INET6" "AF_UNIX" ];
-          RestrictNamespaces = true;
-          RestrictRealtime = true;
-          RestrictSUIDSGID = true;
-          LockPersonality = true;
-          MemoryDenyWriteExecute = true;
-          SystemCallArchitectures = "native";
-          SystemCallFilter = [ "@system-service" "~@privileged" ];
-          UMask = "0077";
+            CapabilityBoundingSet = "";
+            NoNewPrivileges = true;
+            ProtectSystem = "strict";
+            ProtectHome = true;
+            PrivateTmp = true;
+            ProtectKernelTunables = true;
+            ProtectKernelModules = true;
+            ProtectKernelLogs = true;
+            ProtectControlGroups = true;
+            ProtectClock = true;
+            ProtectHostname = true;
+            RestrictAddressFamilies = [
+              "AF_INET"
+              "AF_INET6"
+              "AF_UNIX"
+            ];
+            RestrictNamespaces = true;
+            RestrictRealtime = true;
+            RestrictSUIDSGID = true;
+            LockPersonality = true;
+            MemoryDenyWriteExecute = true;
+            SystemCallArchitectures = "native";
+            SystemCallFilter = [
+              "@system-service"
+              "~@privileged"
+            ];
+            UMask = "0077";
+          };
         };
-      };
 
-      home-manager.users = lib.mkIf cfg.manageAwsConfig (lib.genAttrs cfg.users (_: {
-        home.file.".aws/config".text = ''
-          [default]
-          credential_process = ${cfg.credentialProcess}
-        '';
-      }));
-    })
-  ]);
+        home-manager.users = lib.mkIf cfg.manageAwsConfig (
+          lib.genAttrs cfg.users (_: {
+            home.file.".aws/config".text = ''
+              [default]
+              credential_process = ${cfg.credentialProcess}
+            '';
+          })
+        );
+      })
+    ]
+  );
 }

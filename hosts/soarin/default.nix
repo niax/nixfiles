@@ -62,7 +62,6 @@
     keyMap = "uk";
   };
 
-
   # Enable tailscale
   services.tailscale = {
     enable = true;
@@ -82,37 +81,37 @@
   services.bird = {
     enable = true;
     config = ''
-    router id 10.0.80.5;
+      router id 10.0.80.5;
 
-    filter tailscale_routes {
-      # Only import Tailscale routes
-      if net ~ [ 100.64.0.0/10{32,32} ] then accept;
-      reject;
-    }
+      filter tailscale_routes {
+        # Only import Tailscale routes
+        if net ~ [ 100.64.0.0/10{32,32} ] then accept;
+        reject;
+      }
 
-    protocol kernel tailscale_table {
-      kernel table 52;  # Tailscale's table
-      learn;
-      ipv4 {
-        table master4;
-        import filter tailscale_routes;
-        #import all;
-        export none;
-      };
-    }
+      protocol kernel tailscale_table {
+        kernel table 52;  # Tailscale's table
+        learn;
+        ipv4 {
+          table master4;
+          import filter tailscale_routes;
+          #import all;
+          export none;
+        };
+      }
 
-    protocol device {
-      scan time 10;
-    }
+      protocol device {
+        scan time 10;
+      }
 
-    protocol bgp upstream {
-      local 10.0.80.5 as 65001;
-      neighbor 10.0.80.1 as 65001;
-      ipv4 {
-        import none;
-        export filter tailscale_routes;
-      };
-    }
+      protocol bgp upstream {
+        local 10.0.80.5 as 65001;
+        neighbor 10.0.80.1 as 65001;
+        ipv4 {
+          import none;
+          export filter tailscale_routes;
+        };
+      }
     '';
   };
 
@@ -131,4 +130,3 @@
   };
 
 }
-
