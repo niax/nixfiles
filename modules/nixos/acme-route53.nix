@@ -1,5 +1,5 @@
 # ACME (Let's Encrypt) DNS-01 validation through Route53, using the host's Roles Anywhere
-# credentials (modules/rolesanywhere.nix); no AWS secrets on disk.
+# credentials (modules/nixos/rolesanywhere.nix); no AWS secrets on disk.
 #
 # Every security.acme cert on the host uses Route53 by default, and the host's role is
 # granted exactly the _acme-challenge TXT records those certs need in `hostedZoneId`.

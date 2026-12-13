@@ -24,7 +24,7 @@
 
   outputs = { self, nixpkgs, nixos-wsl, home-manager, nix-darwin, claude-code, sops-nix, ... }:
     let
-      # Read by the guard in modules/auto-upgrade.nix.
+      # Read by the guard in modules/nixos/auto-upgrade.nix.
       revisionModule = { system.configurationRevision = self.rev or self.dirtyRev or null; };
       mkDarwinOs = system: modules:
         nix-darwin.lib.darwinSystem {
@@ -132,10 +132,12 @@
         });
 
       homeManagerModules = {
-        base = ./modules/base.nix;
-        shell = ./modules/shell.nix;
-        vim = ./modules/vim;
-        tmux = ./modules/tmux;
+        core = ./modules/home/core.nix;
+        endpoint = ./modules/home/endpoint.nix;
+        server = ./modules/home/server.nix;
+        shell = ./modules/home/shell.nix;
+        vim = ./modules/home/vim;
+        tmux = ./modules/home/tmux;
       };
 
       darwinModules = {

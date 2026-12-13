@@ -19,7 +19,7 @@ export interface RolesAnywhereStackProps extends StackProps {
   readonly hosts: Record<string, HostConfig>;
 }
 
-/** CloudFormation output keys are alphanumeric only; modules/rolesanywhere.nix mirrors this. */
+/** CloudFormation output keys are alphanumeric only; modules/nixos/rolesanywhere.nix mirrors this. */
 const outputKey = (name: string) => name.replace(/[^A-Za-z0-9]/g, '');
 
 export class RolesAnywhereStack extends Stack {

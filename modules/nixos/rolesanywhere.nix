@@ -1,4 +1,4 @@
-# IAM Roles Anywhere credentials from the host certificate (modules/host-cert.nix).
+# IAM Roles Anywhere credentials from the host certificate (modules/nixos/host-cert.nix).
 #
 # A socket-activated service owns the TPM interaction: each connection to
 # /run/rolesanywhere-credentials.sock runs aws_signing_helper with fixed arguments as a
@@ -17,7 +17,7 @@ let
   hostName = config.networking.hostName;
   socketPath = "/run/rolesanywhere-credentials.sock";
 
-  outputsFile = ../aws/rolesanywhere/outputs.json;
+  outputsFile = ../../aws/rolesanywhere/outputs.json;
   # CloudFormation output keys are alphanumeric only; matches outputKey in the CDK stack.
   outputKey = lib.concatStrings
     (builtins.filter (c: builtins.match "[A-Za-z0-9]" c != null) (lib.stringToCharacters hostName));

@@ -1,3 +1,5 @@
+# Home-manager profile for every host, servers included. Holds no credentials:
+# client keys, agents and dev tooling belong in ./endpoint.nix.
 { config, pkgs, lib, ... }: {
 
   imports = [
@@ -32,10 +34,6 @@
 
     # Dev tools
     tig
-
-    # Programming languages
-    go
-    python3
   ] ++ lib.optionals stdenv.hostPlatform.isLinux [
     inotify-tools
   ];
@@ -45,9 +43,5 @@
     ignores = [
       "*.swp"
     ];
-  };
-
-  programs.keychain = {
-    enable = true;
   };
 }

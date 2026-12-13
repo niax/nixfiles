@@ -1,5 +1,5 @@
 # HTTPS for services on soarin: one *.soarin.niax.uk cert (DNS-01 via Route53, see
-# modules/acme-route53.nix) served by traefik.
+# modules/nixos/acme-route53.nix) served by traefik.
 { config, ... }:
 
 let

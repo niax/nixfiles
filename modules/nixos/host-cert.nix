@@ -2,7 +2,7 @@
 # signed by the offline root in pki/.
 #
 # Only root and dedicated services touch the TPM; users never get the tss group.
-# Consumers (e.g. modules/rolesanywhere.nix) run a sandboxed service with
+# Consumers (e.g. modules/nixos/rolesanywhere.nix) run a sandboxed service with
 # SupplementaryGroups = tss and expose a narrow interface to users.
 #
 # One-time setup per host:
@@ -15,7 +15,7 @@
 let
   cfg = config.niax.hostCert;
   hostName = config.networking.hostName;
-  certFile = ../pki/certs + "/${hostName}.crt";
+  certFile = ../../pki/certs + "/${hostName}.crt";
 
   enroll = pkgs.writeShellApplication {
     name = "host-cert-enroll";
@@ -76,7 +76,7 @@ in
     caCertificate = lib.mkOption {
       type = lib.types.path;
       readOnly = true;
-      default = ../pki/root.crt;
+      default = ../../pki/root.crt;
       description = "The root CA that issues host certificates.";
     };
   };

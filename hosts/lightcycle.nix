@@ -18,24 +18,18 @@
     ];
     users.niax = {
       imports = [
-        ../modules/base.nix
-        ../modules/personal.nix
-        ../modules/blue-team.nix
+        ../modules/home/endpoint.nix
+        ../modules/home/personal.nix
+        ../modules/home/blue-team.nix
         ({ pkgs, ... }: {
           home.username = "niax";
           home.homeDirectory = "/Users/niax";
-
-          home.packages = [ pkgs.claude-code ];
 
           programs.zsh.profileExtra = ''
             if [[ -x /opt/homebrew/bin/brew ]]; then
               eval "$(/opt/homebrew/bin/brew shellenv)"
             fi
           '';
-
-          programs.keychain = {
-            keys = [ "id_ed25519" ];
-          };
         })
       ];
     };

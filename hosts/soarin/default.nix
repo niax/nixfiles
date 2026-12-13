@@ -1,12 +1,11 @@
-{ pkgs, config, sops-nix, ... }:
+{ pkgs, config, ... }:
 
 {
   imports = [
-    ../../modules/auto-upgrade.nix
-    ../../modules/niax-user.nix
-    ../../modules/host-cert.nix
-    ../../modules/rolesanywhere.nix
-    ../../modules/acme-route53.nix
+    ../../modules/nixos/server.nix
+    ../../modules/nixos/host-cert.nix
+    ../../modules/nixos/rolesanywhere.nix
+    ../../modules/nixos/acme-route53.nix
     ./hardware-configuration.nix
     ./monitoring.nix
     ./proxy.nix
@@ -14,9 +13,6 @@
     ./storage.nix
     ./unifi-os-server.nix
   ];
-
-  nix.settings.experimental-features = [ "nix-command" "flakes" ];
-  nix.settings.trusted-users = [ "niax" ];
 
   system.stateVersion = "25.11"; # NO TOUCH ME!
 
@@ -66,41 +62,6 @@
     keyMap = "uk";
   };
 
-
-  home-manager = {
-    useGlobalPkgs = true;
-    useUserPackages = true;
-    sharedModules = [
-      sops-nix.homeManagerModules.sops
-      { sops.age.sshKeyPaths = [ "/etc/ssh/ssh_host_ed25519_key" ]; }
-    ];
-    users.niax = {
-      imports = [
-        ../../modules/base.nix
-        ../../modules/personal.nix
-      ];
-    };
-  };
-
-  environment.systemPackages = with pkgs; [
-    git
-    vim
-  ];
-  programs.zsh.enable = true;
-
-  # Enable the OpenSSH daemon.
-  services.openssh = {
-    enable = true;
-    settings = {
-      PermitRootLogin = "no";
-      PasswordAuthentication = false;
-      KbdInteractiveAuthentication = false;
-    };
-  };
-
-  # Allow sudo to authenticate via a forwarded SSH agent
-  security.pam.sshAgentAuth.enable = true;
-  security.pam.services.sudo.sshAgentAuth = true;
 
   # Enable tailscale
   services.tailscale = {

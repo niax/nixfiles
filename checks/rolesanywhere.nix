@@ -1,4 +1,4 @@
-# VM test for modules/host-cert.nix + modules/rolesanywhere.nix against an emulated TPM.
+# VM test for modules/nixos/host-cert.nix + modules/nixos/rolesanywhere.nix against an emulated TPM.
 #   nix build .#checks.x86_64-linux.rolesanywhere -L
 #
 # There's no AWS in the VM, so the service's ExecStart is swapped for a TPM signing
@@ -9,7 +9,7 @@ pkgs.testers.runNixOSTest {
   name = "rolesanywhere";
 
   nodes.machine = { lib, ... }: {
-    imports = [ home-manager.nixosModules.home-manager ../modules/rolesanywhere.nix ];
+    imports = [ home-manager.nixosModules.home-manager ../modules/nixos/rolesanywhere.nix ];
 
     virtualisation.tpm.enable = true;
     networking.hostName = "testhost";

@@ -1,5 +1,5 @@
-{ pkgs, ... }: {
-  imports = [ ../modules/wsl-host.nix ];
+{ ... }: {
+  imports = [ ../modules/nixos/wsl-endpoint.nix ];
 
   system.stateVersion = "25.11"; # NO TOUCH ME!
 
@@ -7,16 +7,9 @@
 
   home-manager.users.niax = {
     imports = [
-      ../modules/base.nix
-      ../modules/personal.nix
-      ../modules/blue-team.nix
-      ({ pkgs, ... }: {
-        home.packages = [ pkgs.claude-code ];
-
-        programs.keychain = {
-          keys = [ "id_ed25519" ];
-        };
-      })
+      ../modules/home/endpoint.nix
+      ../modules/home/personal.nix
+      ../modules/home/blue-team.nix
     ];
   };
 }

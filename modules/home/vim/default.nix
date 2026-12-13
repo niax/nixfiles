@@ -14,20 +14,25 @@ let
       };
       doCheck = false;
     };
+
+  cfg = config.niax.nvim;
 in
 {
-  programs.neovim = {
+  options.niax.nvim.ide = lib.mkEnableOption
+    "the full IDE setup: language servers, completion, language providers and Claude Code";
+
+  config.programs.neovim = {
     enable = true;
     defaultEditor = true;
     viAlias = true;
     vimAlias = true;
     vimdiffAlias = true;
 
-    withPython3 = true;
-    withNodeJs = true;
-    withRuby = true;
+    withPython3 = cfg.ide;
+    withNodeJs = cfg.ide;
+    withRuby = cfg.ide;
 
-    extraPackages = with pkgs; [
+    extraPackages = lib.optionals cfg.ide (with pkgs; [
       tree-sitter
 
       # Language servers
@@ -44,7 +49,8 @@ in
 
       # Rust things
       rust-analyzer
-    ];
+    ]);
+
     plugins = with pkgs.vimPlugins; [
       # Style
       (plugin "ryanoasis/vim-devicons" "71f239af28b7214eebb60d4ea5bd040291fb7e33" "0kshppxgi63wn96a8h9zv7drwqcbljin5jhszh8q7pqw2xsd83gn")
@@ -56,9 +62,14 @@ in
       (plugin "preservim/nerdcommenter" "02a3b6455fa07b61b9440a78732f1e9b7876c991" "0sx0xbn6qwm6pj3w9ny9f2ksjxwwlchbkxypk842q21dr146shlb")
       (plugin "tpope/vim-fugitive" "61b51c09b7c9ce04e821f6cf76ea4f6f903e3cf4" "1fk02wb2g52lqxxp1gx551bbv7nmambwjiqfgcp4ypn2n4wnhzxv")
 
-      # Treesitter
-      (nvim-treesitter.withAllGrammars)
+      # Search/Ctrl-P
+      (plugin "folke/snacks.nvim" "882c996cf28183f4d63640de0b4c02ec886d01f2" "14hhnbivyqmvkj42iccjlqq6484s7i0bmazpcxq976974y61fkc1")
 
+      # Treesitter: every grammar for the IDE, just config/scripting ones otherwise
+      (if cfg.ide then nvim-treesitter.withAllGrammars else nvim-treesitter.withPlugins (p: with p; [
+        bash diff gitcommit json lua markdown nix toml vim vimdoc yaml
+      ]))
+    ] ++ lib.optionals cfg.ide [
       # LSP/Completion
       (plugin "neovim/nvim-lspconfig" "f0c6ccf43997a1c7e9ec4aea36ffbf2ddd9f15ef" "11pl7fw16nx5mm6dj8c41wp1sls58ls0b3s6vqk5g4qm59vlpx58")
       (plugin "hrsh7th/nvim-cmp" "b5311ab3ed9c846b585c0c15b7559be131ec4be9" "07674djcyac9wlj08y9p5gsmdpsm8zxjfgk3fwyvvx8j7qyzx74p")
@@ -73,24 +84,24 @@ in
       (plugin "hrsh7th/vim-vsnip" "02a8e79295c9733434aab4e0e2b8c4b7cea9f3a9" "06j0fph91x3gdhbf9bb0yv95j34gf827p97vak0l4jb0ib7vmyc2")
       (plugin "rafamadriz/friendly-snippets" "e11b09bf10706bb74e16e4c3d11b2274d62e687f" "0d0f2slxi2j1y4l8swzhgwba10w9y835nff1ml14pdfqr0nmhw66")
 
-      # Search/Ctrl-P
-      (plugin "folke/snacks.nvim" "882c996cf28183f4d63640de0b4c02ec886d01f2" "14hhnbivyqmvkj42iccjlqq6484s7i0bmazpcxq976974y61fkc1")
-
       # Claude Code (IDE integration over WebSocket; uses snacks for the terminal)
       (plugin "coder/claudecode.nvim" "15e37a55c12f98e0f9e8a064192b8db513643457" "0hszf24n0d5jcsbljpaq2mrzy3bva5nzk92vls58vw2zy6zsb7sy")
     ];
 
-    extraConfig = builtins.concatStringsSep "\n" [
+    extraConfig = builtins.concatStringsSep "\n" ([
       (lib.strings.fileContents ./base.vim)
       (lib.strings.fileContents ./plugins.vim)
       (lib.strings.fileContents ./ft.vim)
-
       ''
         lua << EOF
         ${lib.strings.fileContents ./config.lua}
-        ${lib.replaceStrings ["@openjdk@" "@jdt-language-server@" "@lombok-root@"] ["${pkgs.openjdk}" "${pkgs.jdt-language-server}" "${pkgs.lombok}"] (lib.strings.fileContents ./lsp.lua)}
         EOF
       ''
-    ];
+    ] ++ lib.optional cfg.ide ''
+      lua << EOF
+      ${lib.replaceStrings ["@openjdk@" "@jdt-language-server@" "@lombok-root@"] ["${pkgs.openjdk}" "${pkgs.jdt-language-server}" "${pkgs.lombok}"] (lib.strings.fileContents ./lsp.lua)}
+      ${lib.strings.fileContents ./claude.lua}
+      EOF
+    '');
   };
 }
