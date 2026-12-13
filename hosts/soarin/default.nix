@@ -7,6 +7,7 @@
     ../../modules/nixos/rolesanywhere.nix
     ../../modules/nixos/acme-route53.nix
     ./hardware-configuration.nix
+    ./backup.nix
     ./monitoring.nix
     ./proxy.nix
     ./samba.nix

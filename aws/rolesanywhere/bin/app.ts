@@ -15,4 +15,8 @@ if (!configFile) {
 const config: Config = JSON.parse(fs.readFileSync(configFile, 'utf8'));
 
 const app = new App();
-new RolesAnywhereStack(app, 'RolesAnywhere', config);
+// Pinned: otherwise the stack follows the CLI's default region.
+new RolesAnywhereStack(app, 'RolesAnywhere', {
+  ...config,
+  env: { account: process.env.CDK_DEFAULT_ACCOUNT, region: 'us-east-1' },
+});

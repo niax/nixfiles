@@ -8,7 +8,7 @@
   home-manager.users.niax = {
     imports = [
       ../modules/home/endpoint.nix
-      ../modules/home/personal.nix
+      ../modules/home/personal-endpoint.nix
     ];
   };
 }

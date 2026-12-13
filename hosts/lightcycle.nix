@@ -23,7 +23,7 @@
     users.niax = {
       imports = [
         ../modules/home/endpoint.nix
-        ../modules/home/personal.nix
+        ../modules/home/personal-endpoint.nix
         ../modules/home/blue-team.nix
         ({ ... }: {
           home.username = "niax";

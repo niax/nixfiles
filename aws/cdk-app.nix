@@ -1,6 +1,8 @@
-# CDK app for IAM Roles Anywhere. The host list and root cert come from the flake
-# (see `rolesanywhere` in flake.nix); node_modules is pinned by package-lock.json.
+# A CDK app in aws/<name>/ (bin/app.ts, lib/); node_modules is pinned by its package-lock.json.
+# Provides `<name>-app` (the synth entry point) and `cdk`.
 {
+  name,
+  root,
   lib,
   buildNpmPackage,
   importNpmLock,
@@ -9,21 +11,21 @@
 }:
 
 buildNpmPackage {
-  pname = "rolesanywhere-cdk";
+  pname = "${name}-cdk";
   version = "0";
 
   src = lib.fileset.toSource {
-    root = ./.;
+    inherit root;
     fileset = lib.fileset.unions [
-      ./package.json
-      ./package-lock.json
-      ./tsconfig.json
-      ./bin
-      ./lib
+      (root + "/package.json")
+      (root + "/package-lock.json")
+      (root + "/tsconfig.json")
+      (root + "/bin")
+      (root + "/lib")
     ];
   };
 
-  npmDeps = importNpmLock { npmRoot = ./.; };
+  npmDeps = importNpmLock { npmRoot = root; };
   npmConfigHook = importNpmLock.npmConfigHook;
 
   nativeBuildInputs = [ makeWrapper ];
@@ -39,7 +41,7 @@ buildNpmPackage {
     runHook preInstall
     mkdir -p $out/libexec $out/bin
     cp -r dist node_modules package.json $out/libexec/
-    makeWrapper ${nodejs}/bin/node $out/bin/rolesanywhere-app \
+    makeWrapper ${nodejs}/bin/node $out/bin/${name}-app \
       --add-flags $out/libexec/dist/bin/app.js
     makeWrapper ${nodejs}/bin/node $out/bin/cdk \
       --add-flags $out/libexec/node_modules/aws-cdk/bin/cdk
