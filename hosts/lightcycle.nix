@@ -10,6 +10,11 @@
     "flakes"
   ];
 
+  security.pam.services.sudo_local = {
+    touchIdAuth = true;
+    reattach = true; # Touch ID prompt inside tmux
+  };
+
   system.primaryUser = "niax";
   users.users.niax.home = "/Users/niax";
 
