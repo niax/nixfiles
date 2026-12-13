@@ -1,11 +1,6 @@
 # Home-manager profile for every host, servers included. Holds no credentials:
 # client keys, agents and dev tooling belong in ./endpoint.nix.
-{
-  config,
-  pkgs,
-  lib,
-  ...
-}:
+{ pkgs, lib, ... }:
 {
 
   imports = [

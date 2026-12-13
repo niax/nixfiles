@@ -136,11 +136,22 @@
       # nix fmt
       formatter = forAllSystems (system: nixpkgs.legacyPackages.${system}.nixfmt-tree);
 
-      checks.x86_64-linux.rolesanywhere = import ./checks/rolesanywhere.nix {
-        pkgs = nixpkgs.legacyPackages.x86_64-linux;
-        inherit home-manager;
-        pki = self.packages.x86_64-linux.pki;
-      };
+      checks.x86_64-linux =
+        let
+          pkgs = nixpkgs.legacyPackages.x86_64-linux;
+        in
+        {
+          rolesanywhere = import ./checks/rolesanywhere.nix {
+            inherit pkgs home-manager;
+            pki = self.packages.x86_64-linux.pki;
+          };
+
+          # Unused bindings and arguments; fix with: nix run nixpkgs#deadnix -- --edit .
+          deadnix = pkgs.runCommand "deadnix" { } ''
+            ${pkgs.lib.getExe pkgs.deadnix} --fail ${self}
+            touch $out
+          '';
+        };
 
       apps = forAllSystems (
         system:

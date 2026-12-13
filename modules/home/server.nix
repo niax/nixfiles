@@ -5,12 +5,7 @@
 # Instead, SSH_AUTH_SOCK always points at a fixed socket served by ssh-agent-switcher, which
 # passes each request to whichever forwarded agent currently works.
 # See https://jmmv.dev/2023/11/ssh-agent-forwarding-and-tmux-done.html
-{
-  config,
-  pkgs,
-  lib,
-  ...
-}:
+{ pkgs, ... }:
 
 let
   socketName = "ssh-agent-switcher.sock";

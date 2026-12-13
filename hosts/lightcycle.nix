@@ -1,9 +1,4 @@
-{
-  pkgs,
-  sops-nix,
-  lib,
-  ...
-}:
+{ sops-nix, ... }:
 {
   imports = [ ../modules/macos/yabai ];
 
@@ -30,7 +25,7 @@
         ../modules/home/endpoint.nix
         ../modules/home/personal.nix
         ../modules/home/blue-team.nix
-        ({ pkgs, ... }: {
+        ({ ... }: {
           home.username = "niax";
           home.homeDirectory = "/Users/niax";
 
